@@ -1,6 +1,8 @@
-/* 方舟风干员资料库 · 主脚本（阶段 3：数据加载 / 渲染 / 搜索 / 筛选 / 排序） */
+/* 方舟风干员资料库 · 主脚本（阶段 4：详情弹窗 + localStorage 收藏） */
 (function () {
   "use strict";
+
+  const STORAGE_KEY = "ark_favorites_v1";
 
   const state = {
     all: [],            // 全部干员数据
@@ -10,10 +12,10 @@
     rarityFilter: "all",
     sort: "rarity-desc",
     favorites: new Set(),
-    favOnly: false
+    favOnly: false,
+    selectedId: null    // 当前详情弹窗 / 雷达图选中的干员
   };
 
-  // DOM 引用
   const el = {
     grid: document.getElementById("operator-grid"),
     search: document.getElementById("search-input"),
@@ -22,7 +24,10 @@
     rarityFilters: document.getElementById("rarity-filters"),
     favOnly: document.getElementById("fav-only"),
     resultCount: document.getElementById("result-count"),
-    sidebarCount: document.getElementById("sidebar-count")
+    sidebarCount: document.getElementById("sidebar-count"),
+    modal: document.getElementById("detail-modal"),
+    modalBody: document.getElementById("modal-body"),
+    modalClose: document.getElementById("modal-close")
   };
 
   const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({
@@ -30,6 +35,24 @@
   }[c]));
 
   const stars = (n) => "★".repeat(n);
+
+  // 收藏持久化
+  function loadFavorites() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      state.favorites = new Set(Array.isArray(arr) ? arr : []);
+    } catch (_) {
+      state.favorites = new Set();
+    }
+  }
+  function saveFavorites() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.favorites])); } catch (_) {}
+  }
+  function toggleFavorite(id) {
+    if (state.favorites.has(id)) state.favorites.delete(id);
+    else state.favorites.add(id);
+    saveFavorites();
+  }
 
   // 卡片 HTML
   function cardHtml(op) {
@@ -84,6 +107,48 @@
     }
   }
 
+  // 详情弹窗
+  function openModal(id) {
+    const op = state.all.find((x) => x.id === id);
+    if (!op) return;
+    state.selectedId = id;
+    const s = op.stats;
+    const tags = op.tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("");
+    const fav = state.favorites.has(op.id);
+    el.modalBody.innerHTML = `
+      <div class="modal-head">
+        <div class="modal-avatar">${escapeHtml(op.name.slice(0, 1))}</div>
+        <div>
+          <div class="modal-name">${escapeHtml(op.name)}</div>
+          <div class="modal-en">${escapeHtml(op.nameEn)} · ${escapeHtml(op.class)}</div>
+          <div class="modal-stars">${stars(op.rarity)}</div>
+        </div>
+      </div>
+      <div class="modal-tags">${tags}</div>
+      <div class="stat-grid">
+        <div class="stat-item"><div class="k">生命值 HP</div><div class="v">${s.hp}</div></div>
+        <div class="stat-item"><div class="k">攻击力 ATK</div><div class="v">${s.atk}</div></div>
+        <div class="stat-item"><div class="k">防御力 DEF</div><div class="v">${s.def}</div></div>
+        <div class="stat-item"><div class="k">法术抗性 RES</div><div class="v">${s.res}</div></div>
+        <div class="stat-item"><div class="k">部署费用 DP</div><div class="v">${s.dp}</div></div>
+        <div class="stat-item"><div class="k">阻挡数 BLOCK</div><div class="v">${s.block}</div></div>
+        <div class="stat-item"><div class="k">再部署时间</div><div class="v">${s.redeploy}s</div></div>
+        <div class="stat-item"><div class="k">星级</div><div class="v">${op.rarity}★</div></div>
+      </div>
+      <button class="modal-fav ${fav ? "on" : ""}" id="modal-fav-btn" type="button">${fav ? "★ 已收藏" : "☆ 加入收藏"}</button>`;
+    el.modal.hidden = false;
+    if (typeof window.renderCharts === "function") {
+      window.renderCharts(state.filtered, state.selectedId);
+    }
+  }
+  function closeModal() {
+    el.modal.hidden = true;
+    state.selectedId = null;
+    if (typeof window.renderCharts === "function") {
+      window.renderCharts(state.filtered, state.selectedId);
+    }
+  }
+
   // 事件绑定
   function bindEvents() {
     // 搜索（防抖）
@@ -118,10 +183,47 @@
       el.favOnly.classList.toggle("on", state.favOnly);
       render();
     });
+
+    // 卡片点击（事件委托）：收藏星 / 打开详情
+    el.grid.addEventListener("click", (e) => {
+      const card = e.target.closest(".op-card");
+      if (!card) return;
+      const id = card.dataset.id;
+      if (e.target.closest('[data-action="fav"]')) {
+        toggleFavorite(id);
+        if (state.favOnly) render();
+        else {
+          const star = card.querySelector(".fav-star");
+          const fav = state.favorites.has(id);
+          star.textContent = fav ? "★" : "☆";
+          star.classList.toggle("off", !fav);
+        }
+      } else {
+        openModal(id);
+      }
+    });
+
+    // 弹窗关闭与收藏
+    el.modalClose.addEventListener("click", closeModal);
+    el.modal.addEventListener("click", (e) => {
+      if (e.target === el.modal) closeModal();
+      if (e.target.closest("#modal-fav-btn") && state.selectedId) {
+        toggleFavorite(state.selectedId);
+        const btn = e.target.closest("#modal-fav-btn");
+        const fav = state.favorites.has(state.selectedId);
+        btn.textContent = fav ? "★ 已收藏" : "☆ 加入收藏";
+        btn.classList.toggle("on", fav);
+        render();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !el.modal.hidden) closeModal();
+    });
   }
 
   // 初始化
   async function init() {
+    loadFavorites();
     bindEvents();
     try {
       const resp = await fetch("data/operators.json");
