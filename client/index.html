@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>方舟档案 · 干员资料库</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- 左侧导航 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">RHODES</div>
+        <div class="brand-sub">ISLAND · ARCHIVE</div>
+      </div>
+      <nav class="nav">
+        <a class="nav-item active" href="#operators" data-nav="operators">
+          <span class="nav-icon">▤</span><span>干员档案</span>
+        </a>
+        <a class="nav-item" href="#statistics" data-nav="statistics">
+          <span class="nav-icon">▦</span><span>数据总览</span>
+        </a>
+        <a class="nav-item" href="#about" data-nav="about">
+          <span class="nav-icon">◈</span><span>关于项目</span>
+        </a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="foot-line">OPERATOR RECORDS</div>
+        <div class="foot-num" id="sidebar-count">--</div>
+        <div class="foot-line">FILED · 学习示例数据</div>
+      </div>
+    </aside>
+
+    <!-- 主内容 -->
+    <div class="main">
+      <!-- 顶部资源栏 -->
+      <header class="topbar">
+        <div class="topbar-title">干员资料库 <span> / OPERATOR ARCHIVE</span></div>
+        <div class="resources">
+          <div class="res"><span class="res-icon">◇</span><span class="res-val">32,480</span><span class="res-label">合成玉</span></div>
+          <div class="res"><span class="res-icon">⬡</span><span class="res-val">1,204,600</span><span class="res-label">龙门币</span></div>
+          <div class="res"><span class="res-icon">◆</span><span class="res-val">128</span><span class="res-label">源石</span></div>
+        </div>
+      </header>
+
+      <!-- 公告横幅 -->
+      <div class="banner">
+        <span class="banner-tag">NOTICE</span>
+        <span class="banner-text">干员档案已更新 · 支持检索、筛选与属性对比（数据为课程学习示例）</span>
+      </div>
+
+      <!-- 筛选工具栏 -->
+      <section class="toolbar" id="operators">
+        <div class="toolbar-row">
+          <div class="search-box">
+            <span class="search-icon">⌕</span>
+            <input type="text" id="search-input" placeholder="搜索干员姓名 / 英文名…" autocomplete="off">
+          </div>
+          <div class="sort-group">
+            <label for="sort-select">排序</label>
+            <select id="sort-select">
+              <option value="rarity-desc">星级从高到低</option>
+              <option value="rarity-asc">星级从低到高</option>
+              <option value="name-asc">名称 A→Z</option>
+              <option value="atk-desc">攻击力从高到低</option>
+              <option value="hp-desc">生命值从高到低</option>
+            </select>
+          </div>
+          <button class="fav-toggle" id="fav-only" type="button">☆ 只看收藏</button>
+        </div>
+        <div class="toolbar-row filters">
+          <div class="filter-group">
+            <span class="filter-label">职业</span>
+            <div class="chip-list" id="class-filters">
+              <button class="chip active" data-class="all">全部</button>
+              <button class="chip" data-class="先锋">先锋</button>
+              <button class="chip" data-class="近卫">近卫</button>
+              <button class="chip" data-class="重装">重装</button>
+              <button class="chip" data-class="狙击">狙击</button>
+              <button class="chip" data-class="术师">术师</button>
+              <button class="chip" data-class="医疗">医疗</button>
+              <button class="chip" data-class="辅助">辅助</button>
+              <button class="chip" data-class="特种">特种</button>
+            </div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">星级</span>
+            <div class="chip-list" id="rarity-filters">
+              <button class="chip active" data-rarity="all">全部</button>
+              <button class="chip" data-rarity="6">6★</button>
+              <button class="chip" data-rarity="5">5★</button>
+              <button class="chip" data-rarity="4">4★</button>
+              <button class="chip" data-rarity="3">3★</button>
+              <button class="chip" data-rarity="2">2★</button>
+            </div>
+          </div>
+          <div class="result-count" id="result-count">共 -- 名干员</div>
+        </div>
+      </section>
+
+      <!-- 干员卡片网格（阶段 3 起由 JS 渲染，此处为静态占位） -->
+      <section class="grid-section">
+        <div class="operator-grid" id="operator-grid">
+          <article class="op-card rarity-6">
+            <div class="op-card-top"><span class="op-stars">★★★★★★</span><span class="op-class">近卫</span></div>
+            <div class="op-avatar">银</div>
+            <div class="op-name">银灰</div>
+            <div class="op-name-en">SilverAsh</div>
+            <div class="op-tags"><span class="tag">输出</span><span class="tag">支援</span></div>
+          </article>
+          <article class="op-card rarity-6">
+            <div class="op-card-top"><span class="op-stars">★★★★★★</span><span class="op-class">狙击</span></div>
+            <div class="op-avatar">能</div>
+            <div class="op-name">能天使</div>
+            <div class="op-name-en">Exusiai</div>
+            <div class="op-tags"><span class="tag">输出</span></div>
+          </article>
+          <article class="op-card rarity-5">
+            <div class="op-card-top"><span class="op-stars">★★★★★</span><span class="op-class">先锋</span></div>
+            <div class="op-avatar">德</div>
+            <div class="op-name">德克萨斯</div>
+            <div class="op-name-en">Texas</div>
+            <div class="op-tags"><span class="tag">费用回复</span><span class="tag">控场</span></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 数据总览（阶段 5 接入图表） -->
+      <section class="stats-section" id="statistics">
+        <div class="section-heading">数据总览 <span>/ STATISTICS</span></div>
+        <div class="charts">
+          <div class="chart-card"><div class="chart-title">职业分布</div><div class="chart" id="chart-class"></div></div>
+          <div class="chart-card"><div class="chart-title">星级占比</div><div class="chart" id="chart-rarity"></div></div>
+          <div class="chart-card"><div class="chart-title">六维属性雷达</div><div class="chart" id="chart-radar"></div></div>
+        </div>
+      </section>
+
+      <footer class="footer" id="about">
+        方舟风干员资料库与数据可视化面板 · JavaScript 程序设计课程大作业 · 仅学习交流，非官方作品
+      </footer>
+    </div>
+  </div>
+
+  <!-- 详情弹窗（阶段 4 接入交互） -->
+  <div class="modal-mask" id="detail-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modal-close" type="button">✕</button>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+</body>
+</html>
