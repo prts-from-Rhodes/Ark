@@ -221,7 +221,7 @@
     });
   }
 
-  // 初始化
+  // 初始化：优先 fetch JSON（服务器打开时改 json 即生效），失败则回退内嵌数据（兼容 file:// 双击）
   async function init() {
     loadFavorites();
     bindEvents();
@@ -231,9 +231,13 @@
       const data = await resp.json();
       state.all = data.operators || [];
     } catch (err) {
-      el.grid.innerHTML = '<div class="empty-state">数据加载失败，请通过本地静态服务器打开页面</div>';
-      console.error("加载干员数据失败：", err);
-      return;
+      if (window.ARK_DATA && Array.isArray(window.ARK_DATA.operators)) {
+        state.all = window.ARK_DATA.operators;
+      } else {
+        el.grid.innerHTML = '<div class="empty-state">数据加载失败，请确认 data/operators.js 或 data/operators.json 存在</div>';
+        console.error("加载干员数据失败：", err);
+        return;
+      }
     }
     render();
   }
